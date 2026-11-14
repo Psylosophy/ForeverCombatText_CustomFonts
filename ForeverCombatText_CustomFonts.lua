@@ -3,8 +3,10 @@ local DEFAULT_FONT_DIR = "Interface\\AddOns\\ForeverCombatText_CustomFonts\\Font
 
 local PRESET_FONTS = {
     { key = "alfaslabone", label = "Alfa Slab One", path = DEFAULT_FONT_DIR .. "AlfaSlabOne-Regular.ttf" },
+    { key = "bangers", label = "Bangers", path = DEFAULT_FONT_DIR .. "Bangers-Regular.ttf" }
     { key = "bignoodletitling", label = "Big Noodle Titling", path = DEFAULT_FONT_DIR .. "big_noodle_titling.ttf" },
     { key = "bignoodletitlingoblique", label = "Big Noodle Titling Oblique", path = DEFAULT_FONT_DIR .. "big_noodle_titling_oblique.ttf" },
+    { key = "diediedie", label = "DIE DIE DIE", path = DEFAULT_FONT_DIR .. "diediedie.ttf" },
     { key = "pepsi", label = "PEPSI", path = DEFAULT_FONT_DIR .. "PEPSI_pl.ttf" },
     { key = "righteous", label = "Righteous", path = DEFAULT_FONT_DIR .. "Righteous-Regular.ttf" },
     { key = "zerocool", label = "Zero Cool", path = DEFAULT_FONT_DIR .. "ZeroCool.ttf" },
