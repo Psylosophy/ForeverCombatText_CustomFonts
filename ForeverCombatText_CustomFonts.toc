@@ -1,0 +1,9 @@
+## Interface: 16001
+## Title: Forever Combat Text - Custom Fonts
+## Notes: Injects custom fonts into Forever Combat Text Addon.
+## Author: Psylosophy
+## Version: 0.1.0
+## Dependencies: ForeverCombatText
+## SavedVariables: ForeverCombatTextCustomFontsDB
+## IconTexture: Interface\AddOns\ForeverCombatText_CustomFonts\logo.png
+ForeverCombatText_CustomFonts.lua
