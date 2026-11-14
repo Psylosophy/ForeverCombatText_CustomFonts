@@ -650,12 +650,21 @@ local function CreateManagerUI()
         PrintChat("Registered new font: " .. label)
     end)
 
-    f:SetScript("OnShow", function()
+	f:SetScript("OnShow", function()
         RefreshList()
         SyncCheckbox()
+
+        -- Warm up font paths with the parent addon upon opening so the preview works immediately
+        local FCT = GetFCTInstance()
+        if FCT and FCT.Preview then
+            pcall(function() FCT:Preview() end)
+        end
+
         local currentDb = EnsureDB()
         if not selectedEntry and currentDb.fonts[1] then
             UpdatePreview(currentDb.fonts[1])
+        elseif selectedEntry then
+            UpdatePreview(selectedEntry)
         end
     end)
 
