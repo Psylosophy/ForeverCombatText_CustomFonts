@@ -198,7 +198,6 @@ StaticPopupDialogs["FCT_CUSTOM_FONTS_RESET_CONFIRM"] = {
     timeout = 0,
     whileDead = true,
     hideOnEscape = true,
-    preferredIndex = STATICDIALOG_NUM_DIALOGS,
 }
 
 --------------------------------------------------------------------------------
