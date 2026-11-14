@@ -77,16 +77,38 @@ local function MakeKey(label)
     return key
 end
 
-local function TestFontPath(path)
-    if not path or path == "" then return false end
-    local testString = UIParent:CreateFontString(nil, "BACKGROUND", "GameFontNormal")
-    local success = pcall(function()
-        testString:SetFont(path, 12, "OUTLINE")
-    end)
-    testString:Hide()
-    return success == true
+local function SamePath(a, b)
+    if not a or not b then return false end
+    return (a:lower():gsub("/", "\\")) == (b:lower():gsub("/", "\\"))
 end
 
+-- FontString:SetFont() silently fails (returns false) for custom addon fonts on
+-- this client, but a Font object (CreateFont) accepts the same file. Every custom
+-- font is therefore loaded into a Font object and applied via SetFontObject().
+local fontObjectCache = {}
+
+local function GetCustomFontObject(path, size)
+    if not path or path == "" then return nil, "empty path" end
+    size = size or 22
+    local cacheKey = path:lower() .. "|" .. size
+    if fontObjectCache[cacheKey] then return fontObjectCache[cacheKey] end
+
+    local name = "FCTCustomFontObj" .. (path:gsub("[^%w]", "")) .. size
+    local obj = _G[name] or CreateFont(name)
+    local called, ret = pcall(obj.SetFont, obj, path, size, "OUTLINE")
+    if not called then return nil, tostring(ret) end
+    if not SamePath(obj:GetFont(), path) then
+        return nil, string.format("client did not accept the font file (SetFont returned %s)", tostring(ret))
+    end
+    fontObjectCache[cacheKey] = obj
+    return obj
+end
+
+local function TestFontPath(path)
+    local obj, err = GetCustomFontObject(path, 22)
+    if obj then return true end
+    return false, err
+end
 local function GetFCTInstance()
     if _G.ForeverCombatText then return _G.ForeverCombatText end
     for _, v in pairs(_G) do
@@ -342,8 +364,10 @@ local function CreateManagerUI()
     previewTitle:SetPoint("TOPLEFT", previewBg, "TOPLEFT", 10, -6)
     previewTitle:SetText("Live Number Preview: None Selected")
 
-    local previewSample = previewBg:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    -- Created without a template layer to allow raw custom font file rendering
+    local previewSample = previewBg:CreateFontString(nil, "OVERLAY")
     previewSample:SetPoint("CENTER", previewBg, "CENTER", 0, -4)
+    previewSample:SetFont(STANDARD_TEXT_FONT, 22, "OUTLINE")
     previewSample:SetText("|cffffd11914,820|r   |cffff661942,950!|r   |cff33ff59+8,410|r")
 
     local selectedEntry = nil
@@ -409,34 +433,85 @@ local function CreateManagerUI()
 
     local rowPool = {}
 
+    -- One preview FontString per font path, created once with the font's Font object
+    -- and then only shown/hidden (never re-fonted).
+    local previewCache = {}
+    local SAMPLE_TEXT = "|cffffd11914,820|r   |cffff661942,950!|r   |cff33ff59+8,410|r"
+
+    local function HideAllPreviews()
+        previewSample:Hide()
+        for _, fs in pairs(previewCache) do fs:Hide() end
+    end
+
+    local function ShowFallbackPreview()
+        HideAllPreviews()
+        previewSample:SetText(SAMPLE_TEXT)
+        previewSample:Show()
+    end
+
+    local function ShowCustomPreview(path)
+        local fs = previewCache[path]
+        if not fs then
+            local fo, foErr = GetCustomFontObject(path, 22)
+            if not fo then
+                PrintDebug("Preview font object FAILED for: " .. tostring(path) .. " -> " .. tostring(foErr))
+                return false, tostring(foErr)
+            end
+            fs = previewBg:CreateFontString(nil, "OVERLAY")
+            fs:SetPoint("CENTER", previewBg, "CENTER", 0, -4)
+            local objOk, objErr = pcall(fs.SetFontObject, fs, fo)
+            if not objOk then
+                fs:Hide()
+                PrintDebug("Preview SetFontObject FAILED for: " .. tostring(path) .. " -> " .. tostring(objErr))
+                return false, tostring(objErr)
+            end
+            local textOk, textErr = pcall(fs.SetText, fs, SAMPLE_TEXT)
+            if not textOk then
+                fs:Hide()
+                PrintDebug("Preview SetText FAILED for: " .. tostring(path) .. " -> " .. tostring(textErr))
+                return false, tostring(textErr)
+            end
+            previewCache[path] = fs
+        end
+        HideAllPreviews()
+        fs:Show()
+        PrintDebug("Preview font applied: " .. path)
+        return true
+    end
+
     local function UpdatePreview(entry)
         selectedEntry = entry
         if not entry then
             previewTitle:SetText("Live Number Preview: None Selected")
-            previewSample:SetFont(STANDARD_TEXT_FONT, 22, "OUTLINE")
-            previewSample:SetText("|cffffd11914,820|r   |cffff661942,950!|r   |cff33ff59+8,410|r")
+            ShowFallbackPreview()
             applyBtn:Disable()
             renameBtn:Disable()
             if RefreshList then RefreshList() end
             return
         end
 
-        -- Force direct application of path with size and flag retention
-        local success, err = pcall(function()
-            previewSample:SetFont(entry.path, 22, "OUTLINE")
-        end)
+        local fontOk, fontErr = TestFontPath(entry.path)
+        if not fontOk then
+            PrintDebug(string.format("Font test failed: %s -> %s", entry.path, tostring(fontErr)))
+            ShowFallbackPreview()
+            previewTitle:SetText("Live Preview: |cffff4444Font file invalid or missing!|r")
+            statusText:SetText(string.format("|cffff4444Cannot load '%s' (%s). Check the file exists with that exact name, then fully restart the game.|r", entry.path, tostring(fontErr)))
+            applyBtn:Disable()
+            renameBtn:Disable()
+            if RefreshList then RefreshList() end
+            return
+        end
 
-        if success then
+        local previewOk, previewErr = ShowCustomPreview(entry.path)
+        if previewOk then
             previewTitle:SetText(string.format("Live Preview: |cff00ccff%s|r", entry.label))
-            previewSample:SetText("|cffffd11914,820|r   |cffff661942,950!|r   |cff33ff59+8,410|r")
             statusText:SetText(string.format("Previewing '%s'. Click 'Apply' to use.", entry.label))
             applyBtn:Enable()
             renameBtn:Enable()
         else
-            previewSample:SetFont(STANDARD_TEXT_FONT, 22, "OUTLINE")
-            previewSample:SetText("|cffffd11914,820|r   |cffff661942,950!|r   |cff33ff59+8,410|r")
+            ShowFallbackPreview()
             previewTitle:SetText("Live Preview: |cffff4444Failed to load file!|r")
-            statusText:SetText(string.format("|cffff4444Error: %s|r", tostring(err)))
+            statusText:SetText(string.format("|cffff4444Error: Failed to load '%s' (%s).|r", entry.path, tostring(previewErr)))
             applyBtn:Disable()
             renameBtn:Disable()
         end
@@ -649,11 +724,10 @@ local function CreateManagerUI()
         PrintChat("Registered new font: " .. label)
     end)
 
-	f:SetScript("OnShow", function()
+    f:SetScript("OnShow", function()
         RefreshList()
         SyncCheckbox()
 
-        -- Warm up font paths with the parent addon upon opening so the preview works immediately
         local FCT = GetFCTInstance()
         if FCT and FCT.Preview then
             pcall(function() FCT:Preview() end)
@@ -782,7 +856,7 @@ loader:SetScript("OnEvent", function(self, event, arg1)
         EnsureDB()
     elseif event == "PLAYER_LOGIN" then
         LoadAllSavedFonts()
-		CreateSettingsCategory()
+        CreateSettingsCategory()
     end
 end)
 
