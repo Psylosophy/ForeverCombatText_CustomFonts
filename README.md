@@ -56,8 +56,15 @@ Instead of being limited to the default Forever Combat Text font selection, this
        ├── big_noodle_titling.ttf
        ├── big_noodle_titling_oblique.ttf
        ├── diediedie.ttf
+       ├── expressway.ttf
+       ├── homespun.ttf
+       ├── LifeCraft_Font.ttf
        ├── PEPSI_pl.ttf
+       ├── pf_tempesta_seven.ttf
+       ├── Prototype.ttf
        ├── Righteous-Regular.ttf
+       ├── Roboto-Bold.ttf
+       ├── visitor1.ttf
        └── ZeroCool.ttf
    ```
 
