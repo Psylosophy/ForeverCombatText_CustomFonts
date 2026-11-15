@@ -2,7 +2,7 @@
 
 ![Forever Combat Text - Custom Fonts](logo.png)
 
-A companion add-on that extends [Forever Combat Text](#requirements) addon by **Morpster** for **World of Warcraft: Classic Forever** by adding a custom font manager. It adds eight (8) new fonts to select for damage and allows you to add your own fonts. Drop `.ttf` files into a folder, register them in an in-game window (font manager), preview them live, and apply them to your combat text.
+A companion add-on that extends [Forever Combat Text](#requirements) addon by **Morpster** for **World of Warcraft: Classic Forever** by adding a custom font manager. It adds fifteen (15) new fonts to select for damage and allows you to add your own fonts. Drop `.ttf` files into a folder, register them in an in-game window (font manager), preview them live, and apply them to your combat text.
 
 Instead of being limited to the default Forever Combat Text font selection, this addon allows you to use additional fonts for combat text readability and style and add your own custom fonts.
 
@@ -12,7 +12,22 @@ Instead of being limited to the default Forever Combat Text font selection, this
 - **Live preview.** Click a font to see sample combat numbers (`14,820`, `42,950!`, `+8,410`) rendered in it before you apply it.
 - **Load check.** Each font shows `[OK]` or `[FAIL]` based on whether the client can actually load the file.
 - **Custom Font Manager** Register, rename, remove and reset fonts without editing any files.
-- **Eight (8) new preset fonts included.** Alfa Slab One, Bangers, Big Noodle Titling, Big Noodle Titling Oblique, DIE DIE DIE, PEPSI, Righteous and Zero Cool.
+- **Fifteen (15) new preset fonts included.** 
+  - Alfa Slab One
+  - Bangers
+  - Big Noodle Titling
+  - Big Noodle Titling Oblique
+  - DIE DIE DIE
+  - Expressway
+  - Homespun
+  - LifeCraft
+  - PEPSI (fixed version)
+  - PF Tempesta Seven
+  - Prototype
+  - Righteous
+  - Roboto Bold
+  - Visitor
+  - Zero Cool
 - **Debug console.** An optional log window and chat output for troubleshooting.
 - **One-click UI reload button**
 

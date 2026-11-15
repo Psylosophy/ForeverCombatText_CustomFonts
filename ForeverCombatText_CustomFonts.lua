@@ -7,8 +7,15 @@ local PRESET_FONTS = {
     { key = "bignoodletitling", label = "Big Noodle Titling", path = DEFAULT_FONT_DIR .. "big_noodle_titling.ttf" },
     { key = "bignoodletitlingoblique", label = "Big Noodle Titling Oblique", path = DEFAULT_FONT_DIR .. "big_noodle_titling_oblique.ttf" },
     { key = "diediedie", label = "DIE DIE DIE", path = DEFAULT_FONT_DIR .. "diediedie.ttf" },
+    { key = "expressway", label = "Expressway", path = DEFAULT_FONT_DIR .. "expressway.ttf" },
+    { key = "homespun", label = "Homespun", path = DEFAULT_FONT_DIR .. "homespun.ttf" },
+    { key = "lifecraft", label = "LifeCraft", path = DEFAULT_FONT_DIR .. "LifeCraft_Font.ttf" }
     { key = "pepsi", label = "PEPSI", path = DEFAULT_FONT_DIR .. "PEPSI_pl.ttf" },
+    { key = "pftempestaseven", label = "PF Tempesta Seven", path = DEFAULT_FONT_DIR .. "pf_tempesta_seven.ttf" },
+    { key = "prototype", label = "Prototype", path = DEFAULT_FONT_DIR .. "Prototype.ttf" },
     { key = "righteous", label = "Righteous", path = DEFAULT_FONT_DIR .. "Righteous-Regular.ttf" },
+    { key = "robotobold", label = "Roboto Bold", path = DEFAULT_FONT_DIR .. "Roboto-Bold.ttf" },
+    { key = "visitor", label = "Visitor", path = DEFAULT_FONT_DIR .. "visitor1.ttf" },
     { key = "zerocool", label = "Zero Cool", path = DEFAULT_FONT_DIR .. "ZeroCool.ttf" },
 }
 

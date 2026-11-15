@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.1.2
+
+### Added
+- Added 7 new fonts to the preset list along with their respective font resources:
+  - Expressway
+  - Homespun
+  - LifeCraft
+  - PF Tempesta Seven
+  - Prototype
+  - Roboto Bold
+  - Visitor
+
+### Fixed
+- Updated the PEPSI font file to include an actual exclamation point (`!`) glyph.
+
 ## 0.1.1
 
 ### Fixed
