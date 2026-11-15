@@ -3,7 +3,9 @@ local DEFAULT_FONT_DIR = "Interface\\AddOns\\ForeverCombatText_CustomFonts\\Font
 
 local PRESET_FONTS = {
     { key = "alfaslabone", label = "Alfa Slab One", path = DEFAULT_FONT_DIR .. "AlfaSlabOne-Regular.ttf" },
+	{ key = "anton", label = "Anton", path = DEFAULT_FONT_DIR .. "Anton.ttf" },
     { key = "bangers", label = "Bangers", path = DEFAULT_FONT_DIR .. "Bangers-Regular.ttf" },
+	{ key = "bebasnue", label = "Bebas Neue", path = DEFAULT_FONT_DIR .. "BebasNeue-Regular.ttf" },
     { key = "bignoodletitling", label = "Big Noodle Titling", path = DEFAULT_FONT_DIR .. "big_noodle_titling.ttf" },
     { key = "bignoodletitlingoblique", label = "Big Noodle Titling Oblique", path = DEFAULT_FONT_DIR .. "big_noodle_titling_oblique.ttf" },
     { key = "diediedie", label = "DIE DIE DIE", path = DEFAULT_FONT_DIR .. "diediedie.ttf" },
@@ -172,20 +174,68 @@ local function RegisterWithFCT(key, label, path)
     return true
 end
 
+-- Keeps the saved font list alphabetical (case-insensitive by display name).
+-- Sorts in place, so existing references to entries stay valid.
+local function SortFonts(db)
+    table.sort(db.fonts, function(a, b)
+        local la, lb = (a.label or ""):lower(), (b.label or ""):lower()
+        if la ~= lb then return la < lb end
+        return (a.key or "") < (b.key or "")
+    end)
+end
+
+-- Presets that shipped before preset tracking existed (v0.1.0 / v0.1.1). Used to
+-- migrate old saved lists without re-adding presets the user already removed.
+local LEGACY_PRESET_KEYS = {
+    "alfaslabone", "bignoodletitling", "bignoodletitlingoblique",
+    "pepsi", "righteous", "zerocool",
+}
+
+-- Adds any preset the user has never been offered before. A preset is "offered"
+-- once, then tracked in db.knownPresets, so removing one stays permanent and
+-- newly shipped presets still show up automatically. Returns how many were added.
+local function SyncPresets(db)
+    if type(db.knownPresets) ~= "table" then
+        db.knownPresets = {}
+        if db.seeded and #db.fonts > 0 then
+            for _, key in ipairs(LEGACY_PRESET_KEYS) do
+                db.knownPresets[key] = true
+            end
+        end
+    end
+
+    local added = 0
+    for _, preset in ipairs(PRESET_FONTS) do
+        if not db.knownPresets[preset.key] then
+            local exists = false
+            for _, entry in ipairs(db.fonts) do
+                if entry.key == preset.key
+                    or (entry.path and entry.path:lower() == preset.path:lower())
+                    or (entry.label and entry.label:lower() == preset.label:lower()) then
+                    exists = true
+                    break
+                end
+            end
+            if not exists then
+                table.insert(db.fonts, { key = preset.key, label = preset.label, path = preset.path })
+                added = added + 1
+            end
+            db.knownPresets[preset.key] = true
+        end
+    end
+
+    db.seeded = true
+    return added
+end
+
 local function LoadAllSavedFonts()
     if fontsAreLoaded then return end
     local db = EnsureDB()
 
-    if not db.seeded or #db.fonts == 0 then
-        db.fonts = {}
-        for _, preset in ipairs(PRESET_FONTS) do
-            table.insert(db.fonts, {
-                key = preset.key,
-                label = preset.label,
-                path = preset.path,
-            })
-        end
-        db.seeded = true
+    local added = SyncPresets(db)
+    SortFonts(db)
+    if added > 0 then
+        PrintChat(string.format("Added %d new preset font%s to your list.", added, added == 1 and "" or "s"))
     end
 
     for _, entry in ipairs(db.fonts) do
@@ -213,7 +263,12 @@ StaticPopupDialogs["FCT_CUSTOM_FONTS_RESET_CONFIRM"] = {
                 path = preset.path,
             })
         end
+        SortFonts(currentDb)
         currentDb.seeded = true
+        currentDb.knownPresets = {}
+        for _, preset in ipairs(PRESET_FONTS) do
+            currentDb.knownPresets[preset.key] = true
+        end
 
         customFontPaths = {}
         for _, entry in ipairs(currentDb.fonts) do
@@ -583,6 +638,7 @@ local function CreateManagerUI()
 
         selectedEntry.label = newName
         selectedEntry.key = newKey
+        SortFonts(currentDb)
 
         RegisterWithFCT(newKey, newName, selectedEntry.path)
 
@@ -724,6 +780,7 @@ local function CreateManagerUI()
         local key = MakeKey(label)
         local entry = { key = key, label = label, path = fullPath }
         table.insert(currentDb.fonts, entry)
+        SortFonts(currentDb)
         RegisterWithFCT(key, label, fullPath)
 
         nameBox:SetText("")

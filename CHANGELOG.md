@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.2.0
+
+### Added
+- Added 2 new fonts to the preset list along with their respective font resources:
+  - Anton
+  - Bebas Neue
+
+### Fixed
+- New fonts added to the preset list in an update now appear in your custom fonts list automatically. Previously, the list was filled from the presets only once, so new presets only showed up after pressing **Reset**.
+
+### Changed
+- The add-on now remembers which presets it has already offered you. Fonts you remove stay removed, fonts you register yourself are never touched, and only presets you have not been offered before are added.
+- **Reset** now also marks all current presets as offered.
+- A chat message tells you how many new preset fonts were added after an update.
+- The font list is now sorted alphabetically (case-insensitive). New presets, fonts you register and renamed fonts are placed in their alphabetical position, and your existing list is sorted once on login.
+- Upgrading from an older version keeps your current list. Only presets you have never been offered are added, and presets you previously removed do not come back.
+
 ## 0.1.2
 
 ### Added

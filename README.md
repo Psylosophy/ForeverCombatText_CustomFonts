@@ -2,7 +2,7 @@
 
 ![Forever Combat Text - Custom Fonts](logo.png)
 
-A companion add-on that extends [Forever Combat Text](#requirements) addon by **Morpster** for **World of Warcraft: Classic Forever** by adding a custom font manager. It adds fifteen (15) new fonts to select for damage and allows you to add your own fonts. Drop `.ttf` files into a folder, register them in an in-game window (font manager), preview them live, and apply them to your combat text.
+A companion add-on that extends [Forever Combat Text](#requirements) addon by **Morpster** for **World of Warcraft: Classic Forever** by adding a custom font manager. It adds seventeen (17) new fonts to select for damage and allows you to add your own fonts. Drop `.ttf` files into a folder, register them in an in-game window (font manager), preview them live, and apply them to your combat text.
 
 Instead of being limited to the default Forever Combat Text font selection, this addon allows you to use additional fonts for combat text readability and style and add your own custom fonts.
 
@@ -11,10 +11,14 @@ Instead of being limited to the default Forever Combat Text font selection, this
 - **Custom fonts in the FCT dropdown.** Registered fonts are injected into Forever Combat Text's font list.
 - **Live preview.** Click a font to see sample combat numbers (`14,820`, `42,950!`, `+8,410`) rendered in it before you apply it.
 - **Load check.** Each font shows `[OK]` or `[FAIL]` based on whether the client can actually load the file.
-- **Custom Font Manager** Register, rename, remove and reset fonts without editing any files.
-- **Fifteen (15) new preset fonts included.** 
+- **Custom Font Manager.** Register, rename, remove and reset fonts without editing any files.
+- **Alphabetical list.** The font list is always sorted alphabetically. New presets, fonts you register and renamed fonts are placed in their correct position.
+- **New presets arrive automatically.** When an update adds preset fonts, they appear in your list at login with no Reset needed. Fonts you removed stay removed, and fonts you registered yourself are never touched.
+- **Seventeen (17) new preset fonts included.**
   - Alfa Slab One
+  - Anton
   - Bangers
+  - Bebas Neue
   - Big Noodle Titling
   - Big Noodle Titling Oblique
   - DIE DIE DIE
@@ -52,7 +56,9 @@ Instead of being limited to the default Forever Combat Text font selection, this
    ├── ForeverCombatText_CustomFonts.lua
    └── Fonts\
        ├── AlfaSlabOne-Regular.ttf
+       ├── Anton-Regular.ttf
        ├── Bangers-Regular.ttf
+       ├── BebasNeue-Regular.ttf
        ├── big_noodle_titling.ttf
        ├── big_noodle_titling_oblique.ttf
        ├── diediedie.ttf
@@ -87,6 +93,13 @@ Any of these opens the window:
 1. Click a font in the list. The preview box shows your sample numbers in that font.
 2. Click **Apply** to make it the active font for Forever Combat Text. The active font is marked `(Active)` in green.
 
+### The font list
+
+- The list is sorted alphabetically by display name.
+- When an add-on update ships new preset fonts, they are added to your list automatically the next time you log in. A chat message tells you how many were added.
+- Removing a font is permanent: a preset you removed is not added back by updates. To bring back every default preset, use **Reset**.
+- Fonts you register yourself are never changed or removed by updates.
+
 ### Adding your own font
 
 1. Copy the `.ttf` file into the `Fonts` folder.
@@ -94,16 +107,16 @@ Any of these opens the window:
 3. Open the Font Manager and enter:
    - **Display Name:** the name shown in the list and in FCT's dropdown
    - **Font Filename:** the file name, e.g. `MyFont.ttf`. A bare filename is looked up in the add-on's `Fonts\` folder. A full path (with `\` or `/`) is also accepted.
-4. Click **Register**. If the client can load the font, it is added to the list and selected for preview.
+4. Click **Register**. If the client can load the font, it is added to the list in its alphabetical position and selected for preview.
 
 ### Buttons
 
 | Button | What it does |
 |---|---|
 | **Register** | Adds a new font from the Display Name and Font Filename fields |
-| **Rename** | Renames the selected font to the text in the Display Name field |
+| **Rename** | Renames the selected font to the text in the Display Name field. The font moves to its new alphabetical position |
 | **Apply** | Sets the selected font as the active Forever Combat Text font |
-| **Reset** | Restores the default presets (asks for confirmation) |
+| **Reset** | Replaces your list with all default presets, removing fonts you registered yourself (asks for confirmation) |
 | **Reload UI** | Runs `/reload` |
 | **Remove** | Removes that font from the list (per-row button) |
 
@@ -124,6 +137,9 @@ The client could not load the file. Check that:
 - The file is a valid TrueType font and sits in the `Fonts` folder.
 - You fully restarted the game after adding the file.
 
+**A new preset font is missing from my list**
+Presets are added at login after an update. Make sure the updated add-on is installed, then log in again. If you previously removed that preset, it will not return on its own. Use **Reset**, or register it again manually.
+
 **The preview doesn't change**
 Turn on **Debug Mode**, click **Logs**, and select the font again. The log records the exact path and the reason it failed.
 
@@ -135,7 +151,8 @@ Some decorative fonts lack certain glyphs. The font loads but cannot draw those 
 
 ## How it works
 
-- Registered fonts are saved in the `ForeverCombatTextCustomFontsDB` saved variable.
+- Registered fonts are saved in the `ForeverCombatTextCustomFontsDB` saved variable, along with a record of which preset fonts you have already been offered. At login, only presets not yet offered are added, which is how new presets appear without overriding your removals.
+- The list is sorted alphabetically (case-insensitive) at login and whenever a font is registered or renamed.
 - Each font is added to Forever Combat Text's `fontOptions` list, and `GetFontPath` is hooked so FCT receives the custom file path whenever one of your fonts is selected.
 - On this client, `FontString:SetFont()` silently fails for custom add-on fonts, while a Font object created with `CreateFont()` accepts the same file. The add-on therefore loads every font into a Font object, uses it to verify that the file loads, and applies it to the preview with `SetFontObject()`.
 
