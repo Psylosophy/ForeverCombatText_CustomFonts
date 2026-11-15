@@ -1,10 +1,10 @@
-# Forever Combat Text – Custom Fonts
+# Forever Combat Text - Custom Fonts
 
 ![Forever Combat Text - Custom Fonts](logo.png)
 
-A font manager add-on for **World of Warcraft: Classic Forever** that extends [Forever Combat Text](#requirements) with your own fonts and a list of preset fonts. Drop `.ttf` files into a folder, register them in an in-game window, preview them live, and apply them to your combat text.
+A companion add-on that extends [Forever Combat Text](#requirements) addon by **Morpster** for **World of Warcraft: Classic Forever** by adding a custom font manager. It adds eight (8) new fonts to select for damage and allows you to add your own fonts. Drop `.ttf` files into a folder, register them in an in-game window (font manager), preview them live, and apply them to your combat text.
 
-Instead of being limited to the default Forever Combat Text font selections, this addon allows players to use additional display fonts specifically designed for combat text readability and style.
+Instead of being limited to the default Forever Combat Text font selection, this addon allows you to use additional fonts for combat text readability and style and add your own custom fonts.
 
 ## Features
 
@@ -12,7 +12,7 @@ Instead of being limited to the default Forever Combat Text font selections, thi
 - **Live preview.** Click a font to see sample combat numbers (`14,820`, `42,950!`, `+8,410`) rendered in it before you apply it.
 - **Load check.** Each font shows `[OK]` or `[FAIL]` based on whether the client can actually load the file.
 - **Custom Font Manager** Register, rename, remove and reset fonts without editing any files.
-- **Eigth presets included.** Alfa Slab One, Bangers, Big Noodle Titling, Big Noodle Titling Oblique, DIE DIE DIE, PEPSI, Righteous and Zero Cool.
+- **Eight (8) new preset fonts included.** Alfa Slab One, Bangers, Big Noodle Titling, Big Noodle Titling Oblique, DIE DIE DIE, PEPSI, Righteous and Zero Cool.
 - **Debug console.** An optional log window and chat output for troubleshooting.
 - **One-click UI reload button**
 
@@ -123,4 +123,4 @@ This add-on does not grant any license to the fonts you use with it. Check the l
 
 ## Credits
 
-Built as a companion add-on for **Forever Combat Text**.
+Built as a companion add-on for **Forever Combat Text** by **Morpster**.
