@@ -9,7 +9,7 @@ local PRESET_FONTS = {
     { key = "diediedie", label = "DIE DIE DIE", path = DEFAULT_FONT_DIR .. "diediedie.ttf" },
     { key = "expressway", label = "Expressway", path = DEFAULT_FONT_DIR .. "expressway.ttf" },
     { key = "homespun", label = "Homespun", path = DEFAULT_FONT_DIR .. "homespun.ttf" },
-    { key = "lifecraft", label = "LifeCraft", path = DEFAULT_FONT_DIR .. "LifeCraft_Font.ttf" }
+    { key = "lifecraft", label = "LifeCraft", path = DEFAULT_FONT_DIR .. "LifeCraft_Font.ttf" },
     { key = "pepsi", label = "PEPSI", path = DEFAULT_FONT_DIR .. "PEPSI_pl.ttf" },
     { key = "pftempestaseven", label = "PF Tempesta Seven", path = DEFAULT_FONT_DIR .. "pf_tempesta_seven.ttf" },
     { key = "prototype", label = "Prototype", path = DEFAULT_FONT_DIR .. "Prototype.ttf" },
