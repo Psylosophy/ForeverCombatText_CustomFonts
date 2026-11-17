@@ -88,6 +88,12 @@ local function MakeKey(label)
     return key
 end
 
+-- "Interface\AddOns\...\Fonts\Anton.ttf" -> "Anton.ttf" (keeps status messages short).
+local function FileName(path)
+    path = path or ""
+    return path:match("[^\\/]+$") or path
+end
+
 local function SamePath(a, b)
     if not a or not b then return false end
     return (a:lower():gsub("/", "\\")) == (b:lower():gsub("/", "\\"))
@@ -296,6 +302,7 @@ local function CreateDebugWindow()
     win:SetSize(650, 400)
     win:SetPoint("CENTER", 50, -50)
     win:SetMovable(true)
+    win:SetClampedToScreen(true)
     win:EnableMouse(true)
     win:RegisterForDrag("LeftButton")
     win:SetScript("OnDragStart", win.StartMoving)
@@ -340,10 +347,25 @@ end
 local function CreateManagerUI()
     if uiFrame then return uiFrame end
 
+    -- Layout constants. Everything inside the window is sized from these so
+    -- nothing can be wider than the window itself.
+    local FRAME_WIDTH = 560
+    local FRAME_HEIGHT = 620
+    local PADDING = 18
+    local CONTENT_WIDTH = FRAME_WIDTH - PADDING * 2      -- 524
+    -- UIPanelScrollFrameTemplate draws its scrollbar OUTSIDE the scroll frame's
+    -- right edge, so the scroll frame must stop short to keep the bar in the window.
+    local SCROLLBAR_SPACE = 26
+    local LIST_WIDTH = CONTENT_WIDTH - SCROLLBAR_SPACE   -- 498
+    local ROW_HEIGHT = 26
+    local ROW_SPACING = 28
+    local SCROLL_STEP = ROW_SPACING * 2                  -- two rows per wheel notch
+
     local f = CreateFrame("Frame", "FCTCustomFontsFrame", UIParent, "BasicFrameTemplateWithInset")
-    f:SetSize(560, 620)
+    f:SetSize(FRAME_WIDTH, FRAME_HEIGHT)
     f:SetPoint("CENTER")
     f:SetMovable(true)
+    f:SetClampedToScreen(true)
     f:EnableMouse(true)
     f:RegisterForDrag("LeftButton")
     f:SetScript("OnDragStart", f.StartMoving)
@@ -409,13 +431,21 @@ local function CreateManagerUI()
     pathBox:SetPoint("TOPLEFT", pathLabel, "BOTTOMLEFT", 4, -4)
     pathBox:SetAutoFocus(false)
 
+    -- Fixed width and height: long messages wrap onto a second line (and are
+    -- truncated after that) instead of running off the right edge of the window
+    -- or pushing the preview box and list down.
     local statusText = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     statusText:SetPoint("TOPLEFT", nameBox, "BOTTOMLEFT", -4, -8)
+    statusText:SetSize(CONTENT_WIDTH, 26)
+    statusText:SetJustifyH("LEFT")
+    statusText:SetJustifyV("TOP")
+    statusText:SetWordWrap(true)
+    if statusText.SetMaxLines then statusText:SetMaxLines(2) end
     statusText:SetTextColor(0.7, 0.7, 0.7)
     statusText:SetText("Note: Reload UI after adding a new .ttf file before registering, or it will fail!")
 
     local previewBg = CreateFrame("Frame", nil, f, "BackdropTemplate")
-    previewBg:SetSize(524, 75)
+    previewBg:SetSize(CONTENT_WIDTH, 75)
     previewBg:SetPoint("TOPLEFT", statusText, "BOTTOMLEFT", 0, -8)
     previewBg:SetBackdrop({
         bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background-Dark",
@@ -436,6 +466,7 @@ local function CreateManagerUI()
 
     local selectedEntry = nil
     local RefreshList -- forward declaration
+    local ScrollToEntry -- forward declaration
 
     local listLabel = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     listLabel:SetPoint("TOPLEFT", previewBg, "BOTTOMLEFT", 2, -8)
@@ -487,13 +518,63 @@ local function CreateManagerUI()
     infoText:SetTextColor(0.9, 0.8, 0.3)
     infoText:SetText("Tip: Target an enemy with nameplates on, select a font, then click Apply.")
 
+    -- The scroll frame stops SCROLLBAR_SPACE short of the right padding so its
+    -- scrollbar sits inside the window, and its bottom stays above the tip text
+    -- (the old -4 offset made the list overlap it).
     local scrollFrame = CreateFrame("ScrollFrame", "FCTCustomFontsScroll", f, "UIPanelScrollFrameTemplate")
-    scrollFrame:SetPoint("TOPLEFT", listLabel, "BOTTOMLEFT", 0, -4)
-    scrollFrame:SetPoint("BOTTOMRIGHT", infoText, "TOPRIGHT", 0, -4)
+    scrollFrame:SetPoint("TOPLEFT", listLabel, "BOTTOMLEFT", -2, -6)
+    scrollFrame:SetPoint("BOTTOMRIGHT", infoText, "TOPRIGHT", -SCROLLBAR_SPACE, 6)
+
+    local scrollBar = scrollFrame.ScrollBar or _G["FCTCustomFontsScrollScrollBar"]
+    if scrollBar then
+        -- The template's default step is half the visible height, which jumps
+        -- most of the list in one notch. Use a fixed, row-based step instead
+        -- (also used by the scrollbar's up/down arrows).
+        scrollBar.scrollStep = SCROLL_STEP
+    end
+
+    local function SetScrollOffset(offset)
+        local maxScroll = scrollFrame:GetVerticalScrollRange() or 0
+        offset = math.max(0, math.min(maxScroll, offset))
+        if scrollBar then
+            scrollBar:SetValue(offset) -- keeps the scrollbar thumb in sync
+        else
+            scrollFrame:SetVerticalScroll(offset)
+        end
+    end
+
+    scrollFrame:EnableMouseWheel(true)
+    scrollFrame:SetScript("OnMouseWheel", function(self, delta)
+        SetScrollOffset(self:GetVerticalScroll() - delta * SCROLL_STEP)
+    end)
 
     local scrollChild = CreateFrame("Frame", nil, scrollFrame)
-    scrollChild:SetSize(505, 170)
+    scrollChild:SetSize(LIST_WIDTH, ROW_SPACING)
     scrollFrame:SetScrollChild(scrollChild)
+
+    -- Scrolls just enough to bring an entry fully into view (used after a font is
+    -- registered or renamed, since sorting can move it out of sight). Deferred one
+    -- frame so the scroll range reflects the list's new height first.
+    ScrollToEntry = function(target)
+        C_Timer.After(0, function()
+            local fonts = EnsureDB().fonts or {}
+            for i, entry in ipairs(fonts) do
+                if entry == target then
+                    scrollFrame:UpdateScrollChildRect()
+                    local top = (i - 1) * ROW_SPACING
+                    local bottom = top + ROW_HEIGHT
+                    local current = scrollFrame:GetVerticalScroll()
+                    local viewHeight = scrollFrame:GetHeight()
+                    if top < current then
+                        SetScrollOffset(top)
+                    elseif bottom > current + viewHeight then
+                        SetScrollOffset(bottom - viewHeight)
+                    end
+                    return
+                end
+            end
+        end)
+    end
 
     local rowPool = {}
 
@@ -523,6 +604,9 @@ local function CreateManagerUI()
             end
             fs = previewBg:CreateFontString(nil, "OVERLAY")
             fs:SetPoint("CENTER", previewBg, "CENTER", 0, -4)
+            -- Very wide fonts get truncated inside the box instead of spilling out.
+            fs:SetWidth(CONTENT_WIDTH - 20)
+            fs:SetWordWrap(false)
             local objOk, objErr = pcall(fs.SetFontObject, fs, fo)
             if not objOk then
                 fs:Hide()
@@ -559,7 +643,7 @@ local function CreateManagerUI()
             PrintDebug(string.format("Font test failed: %s -> %s", entry.path, tostring(fontErr)))
             ShowFallbackPreview()
             previewTitle:SetText("Live Preview: |cffff4444Font file invalid or missing!|r")
-            statusText:SetText(string.format("|cffff4444Cannot load '%s' (%s). Check the file exists with that exact name, then fully restart the game.|r", entry.path, tostring(fontErr)))
+            statusText:SetText(string.format("|cffff4444Cannot load '%s' (%s). Check the file exists with that exact name, then fully restart the game.|r", FileName(entry.path), tostring(fontErr)))
             applyBtn:Disable()
             renameBtn:Disable()
             if RefreshList then RefreshList() end
@@ -575,7 +659,7 @@ local function CreateManagerUI()
         else
             ShowFallbackPreview()
             previewTitle:SetText("Live Preview: |cffff4444Failed to load file!|r")
-            statusText:SetText(string.format("|cffff4444Error: Failed to load '%s' (%s).|r", entry.path, tostring(previewErr)))
+            statusText:SetText(string.format("|cffff4444Error: Failed to load '%s' (%s).|r", FileName(entry.path), tostring(previewErr)))
             applyBtn:Disable()
             renameBtn:Disable()
         end
@@ -645,6 +729,7 @@ local function CreateManagerUI()
         nameBox:SetText("")
         RefreshList()
         UpdatePreview(selectedEntry)
+        ScrollToEntry(selectedEntry)
         statusText:SetText(string.format("|cff33ff59Renamed '%s' to '%s'.|r", oldLabel, newName))
         PrintChat(string.format("Renamed font '%s' to '%s' (Key: %s).", oldLabel, newName, newKey))
     end)
@@ -654,7 +739,8 @@ local function CreateManagerUI()
 
         local currentDb = EnsureDB()
         local fonts = currentDb.fonts or {}
-        scrollChild:SetHeight(math.max(170, #fonts * 28))
+        -- Exact content height, so the scroll range matches the rows that exist.
+        scrollChild:SetHeight(math.max(ROW_SPACING, #fonts * ROW_SPACING))
 
         local FCT = GetFCTInstance()
         local activeKey = FCT and FCT.db and FCT.db.fontFace or nil
@@ -663,7 +749,7 @@ local function CreateManagerUI()
             local row = rowPool[i]
             if not row then
                 row = CreateFrame("Button", nil, scrollChild)
-                row:SetSize(505, 26)
+                row:SetHeight(ROW_HEIGHT)
 
                 row.bg = row:CreateTexture(nil, "BACKGROUND")
                 row.bg:SetAllPoints(row)
@@ -671,24 +757,34 @@ local function CreateManagerUI()
 
                 row:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
 
-                row.statusIcon = row:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-                row.statusIcon:SetPoint("LEFT", row, "LEFT", 6, 0)
-
-                row.label = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-                row.label:SetPoint("LEFT", row.statusIcon, "RIGHT", 8, 0)
-                row.label:SetJustifyH("LEFT")
-                row.label:SetWidth(340)
-
                 row.delBtn = CreateFrame("Button", nil, row, "UIPanelButtonTemplate")
                 row.delBtn:SetSize(55, 20)
                 row.delBtn:SetPoint("RIGHT", row, "RIGHT", -4, 0)
                 row.delBtn:SetText("Remove")
                 SetTooltip(row.delBtn, "Permanently removes this custom font entry from the list.")
 
+                -- Fixed width so labels line up whether the row says [OK] or [FAIL].
+                row.statusIcon = row:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+                row.statusIcon:SetPoint("LEFT", row, "LEFT", 6, 0)
+                row.statusIcon:SetWidth(40)
+                row.statusIcon:SetJustifyH("LEFT")
+
+                -- Label stretches up to the Remove button and is cut off with "..."
+                -- if too long, instead of wrapping out of its 26px row.
+                row.label = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+                row.label:SetPoint("LEFT", row.statusIcon, "RIGHT", 4, 0)
+                row.label:SetPoint("RIGHT", row.delBtn, "LEFT", -8, 0)
+                row.label:SetJustifyH("LEFT")
+                row.label:SetWordWrap(false)
+
                 rowPool[i] = row
             end
 
-            row:SetPoint("TOPLEFT", scrollChild, "TOPLEFT", 0, -((i - 1) * 28))
+            -- Rows span the full list width, so they always match the scroll area.
+            local yOffset = -((i - 1) * ROW_SPACING)
+            row:ClearAllPoints()
+            row:SetPoint("TOPLEFT", scrollChild, "TOPLEFT", 0, yOffset)
+            row:SetPoint("TOPRIGHT", scrollChild, "TOPRIGHT", 0, yOffset)
 
             local isActive = (activeKey == entry.key)
             local isSelected = (selectedEntry == entry)
@@ -787,6 +883,7 @@ local function CreateManagerUI()
         pathBox:SetText("")
         RefreshList()
         UpdatePreview(entry)
+        ScrollToEntry(entry)
         PrintChat("Registered new font: " .. label)
     end)
 

@@ -1,4 +1,11 @@
 # Changelog
+## 0.2.1
+
+### Fixed
+- Fixed UI layout and text wrapping issues in the Custom Font Manager:
+  - Extended the font list view width to properly align with the internal window layout and accommodate scrollbar padding without clipping.
+  - Replaced fixed row positioning clipping with flexible row scrolling and automatic `ScrollToEntry` tracking so newly added or renamed fonts immediately scroll into view.
+  - Constrained status and label text elements to prevent long lines from overflowing or pushing lower UI components out of place.
 
 ## 0.2.0
 
