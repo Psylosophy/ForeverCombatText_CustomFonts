@@ -2,7 +2,7 @@
 ## Title: Forever Combat Text - Custom Fonts
 ## Notes: Font manager for Forever Combat Text. Register custom fonts, preview them live and apply them to your combat text.
 ## Author: Psylosophy
-## Version: 0.2.0
+## Version: 0.2.1
 ## Dependencies: ForeverCombatText
 ## SavedVariables: ForeverCombatTextCustomFontsDB
 ## IconTexture: Interface\AddOns\ForeverCombatText_CustomFonts\logo.png
