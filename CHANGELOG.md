@@ -1,4 +1,56 @@
 # Changelog
+## 0.2.2
+
+### Added
+- Added 40 new fonts to the preset list along with their respective font resources:
+  - Almendra Bold
+  - Almendra Regular
+  - Audiowide
+  - BADABBOOM
+  - Black Mustang
+  - Bubblegun
+  - Chakra Petch Bold
+  - Chopsic
+  - Cinzel Bold
+  - Cloister Black
+  - Elegant
+  - Fighting Spirit
+  - Fighting Spirit Bold
+  - Germania One
+  - Good Brush
+  - Grenze Gotisch
+  - Harry Potter
+  - Help Me
+  - High Jersey
+  - Lumos
+  - Medieval Sharp Bold
+  - MetalMania
+  - Moonstar
+  - New Rocker
+  - Old London
+  - One Piece
+  - Oups
+  - Oups Clean
+  - Oups Outline
+  - Pirata One
+  - Readway
+  - Revamped
+  - Sanguine Frost
+  - Sectar
+  - Sectar Black
+  - Speed Rush
+  - Super Squad
+  - The Oriental Silence
+  - Uncial Antiqua
+  - Unifraktur Maguntia
+- Added `Patch_ForeverCombatText.bat`, a patch for the ForeverCombatText add-on. Run it from the `ForeverCombatText_CustomFonts` folder; it edits `Core.lua` in the `ForeverCombatText` folder:
+  - Makes the add-on available as the global `ForeverCombatText` (inserts `_G.ForeverCombatText = addon` below line 2).
+  - Makes ForeverCombatText's font table accessible as `addon.fontPaths` instead of a local `fontPaths`, and updates the font lookup in `GetFontPath` to use it.
+  - Finds the lines to change by their text, so it does not depend on line numbers.
+  - Creates a backup (`Core.lua.bak`) before changing anything, and leaves `Core.lua` untouched if the file is missing, a line cannot be found (or is found more than once), or the file cannot be written.
+  - Reports a file that is already patched and does nothing; a partly patched file is reported as an error.
+  - Re-run the patch after updating ForeverCombatText, since an update replaces `Core.lua`.
+
 ## 0.2.1
 
 ### Fixed

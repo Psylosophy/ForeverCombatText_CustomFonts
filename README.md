@@ -2,7 +2,7 @@
 
 ![Forever Combat Text - Custom Fonts](logo.png)
 
-A companion add-on that extends [Forever Combat Text](#requirements) addon by **Morpster** for **World of Warcraft: Classic Forever** by adding a custom font manager. It adds seventeen (17) new fonts to select for damage and allows you to add your own fonts. Drop `.ttf` files into a folder, register them in an in-game window (font manager), preview them live, and apply them to your combat text.
+A companion add-on that extends [Forever Combat Text](#requirements) addon by **Morpster** for **World of Warcraft: Classic Forever** by adding a custom font manager. It adds fifty-seven (57) new fonts to select for damage and allows you to add your own fonts. Drop `.ttf` files into a folder, register them in an in-game window (font manager), preview them live, and apply them to your combat text.
 
 Instead of being limited to the default Forever Combat Text font selection, this addon allows you to use additional fonts for combat text readability and style and add your own custom fonts.
 
@@ -14,22 +14,62 @@ Instead of being limited to the default Forever Combat Text font selection, this
 - **Custom Font Manager.** Register, rename, remove and reset fonts without editing any files.
 - **Alphabetical list.** The font list is always sorted alphabetically. New presets, fonts you register and renamed fonts are placed in their correct position.
 - **New presets arrive automatically.** When an update adds preset fonts, they appear in your list at login with no Reset needed. Fonts you removed stay removed, and fonts you registered yourself are never touched.
-- **Seventeen (17) new preset fonts included.**
+- **Fifty-seven (57) new preset fonts included.**
   - Alfa Slab One
+  - Almendra Bold
+  - Almendra Regular
   - Anton
+  - Audiowide
+  - BADABBOOM
   - Bangers
   - Bebas Neue
   - Big Noodle Titling
   - Big Noodle Titling Oblique
+  - Black Mustang
+  - Bubblegun
+  - Chakra Petch Bold
+  - Chopsic
+  - Cinzel Bold
+  - Cloister Black
   - DIE DIE DIE
+  - Elegant
   - Expressway
+  - Fighting Spirit
+  - Fighting Spirit Bold
+  - Germania One
+  - Good Brush
+  - Grenze Gotisch
+  - Harry Potter
+  - Help Me
+  - High Jersey
   - Homespun
   - LifeCraft
+  - Lumos
+  - Medieval Sharp Bold
+  - MetalMania
+  - Moonstar
+  - New Rocker
+  - Old London
+  - One Piece
+  - Oups
+  - Oups Clean
+  - Oups Outline
   - PEPSI (fixed version)
   - PF Tempesta Seven
+  - Pirata One
   - Prototype
+  - Readway
+  - Revamped
   - Righteous
   - Roboto Bold
+  - Sanguine Frost
+  - Sectar
+  - Sectar Black
+  - Speed Rush
+  - Super Squad
+  - The Oriental Silence
+  - Uncial Antiqua
+  - Unifraktur Maguntia
   - Visitor
   - Zero Cool
 - **Debug console.** An optional log window and chat output for troubleshooting.
@@ -54,29 +94,96 @@ Instead of being limited to the default Forever Combat Text font selection, this
    ForeverCombatText_CustomFonts\
    ├── ForeverCombatText_CustomFonts.toc
    ├── ForeverCombatText_CustomFonts.lua
+   ├── Patch_ForeverCombatText.bat
    └── Fonts\
        ├── AlfaSlabOne-Regular.ttf
-       ├── Anton-Regular.ttf
+       ├── Almendra-Bold.ttf
+       ├── Almendra-Regular.ttf
+       ├── Anton.ttf
+       ├── Audiowide-Regular.ttf
+       ├── BADABBOOM.ttf
        ├── Bangers-Regular.ttf
        ├── BebasNeue-Regular.ttf
        ├── big_noodle_titling.ttf
        ├── big_noodle_titling_oblique.ttf
+       ├── BlackMustang.ttf
+       ├── bubblegun.ttf
+       ├── ChakraPetch-Bold.ttf
+       ├── Chopsic.ttf
+       ├── Cinzel-Bold.ttf
+       ├── CloisterBlack.ttf
        ├── diediedie.ttf
+       ├── ELEGANT.ttf
        ├── expressway.ttf
+       ├── FightingSpirit2.otf
+       ├── FightingSpirit2bold.otf
+       ├── GermaniaOne-Regular.ttf
+       ├── GoodBrush.ttf
+       ├── GrenzeGotisch-VariableFont_wght.ttf
+       ├── HarryPotter.ttf
+       ├── HelpMe.ttf
+       ├── HighJersey.ttf
        ├── homespun.ttf
        ├── LifeCraft_Font.ttf
+       ├── Lumos.ttf
+       ├── MedievalSharp-Bold.ttf
+       ├── MetalMania-Regular.ttf
+       ├── Moonstar.ttf
+       ├── NewRocker-Regular.ttf
+       ├── OldLondon.ttf
+       ├── onepiecefont.ttf
+       ├── Oups.ttf
+       ├── Oups_Clean.ttf
+       ├── Oups_Outline.ttf
        ├── PEPSI_pl.ttf
        ├── pf_tempesta_seven.ttf
+       ├── PirataOne-Regular.ttf
        ├── Prototype.ttf
+       ├── readway-regular.ttf
+       ├── Revamped.ttf
        ├── Righteous-Regular.ttf
        ├── Roboto-Bold.ttf
+       ├── SanguineFrost.ttf
+       ├── Sectar.ttf
+       ├── Sectar_SP_Back.ttf
+       ├── Speed-Rush-Regular.ttf
+       ├── SuperSquad.ttf
+       ├── TheOrientalSilence.ttf
+       ├── UncialAntiqua-Regular.ttf
+       ├── UnifrakturMaguntia-Regular.ttf
        ├── visitor1.ttf
        └── ZeroCool.ttf
    ```
 
-3. Start the game.
+   Two of the bundled fonts, Fighting Spirit and Fighting Spirit Bold, are OpenType (`.otf`) files. All others are `.ttf`.
+
+3. Run the included patch for Forever Combat Text: double-click `Patch_ForeverCombatText.bat` in the `ForeverCombatText_CustomFonts` folder. See [Patching Forever Combat Text](#patching-forever-combat-text).
+
+4. Start the game.
 
 > **Important:** WoW only indexes font files when the client starts. Any `.ttf` you add or change needs a **full game restart**. `/reload` and the in-game *Reload UI* button are not enough.
+
+## Patching Forever Combat Text
+
+`Patch_ForeverCombatText.bat` is a Windows batch file that edits `Core.lua` in the `ForeverCombatText` add-on folder. Run it from the `ForeverCombatText_CustomFonts` folder, for example by double-clicking it, before you start the game. Both add-on folders must sit side by side in `Interface\AddOns\`.
+
+It makes three changes:
+
+| Change | Result |
+|---|---|
+| Inserts a new line below line 2 | `_G.ForeverCombatText = addon` |
+| Changes `local fontPaths = {` | `addon.fontPaths = {` |
+| Changes `return fontPaths[self.db.fontFace] or STANDARD_TEXT_FONT` | `return addon.fontPaths[self.db.fontFace] or STANDARD_TEXT_FONT` |
+
+How it behaves:
+
+- The two changed lines are found by their text, not by line number.
+- Before changing anything it saves a backup next to `Core.lua` as `Core.lua.bak`. If a `.bak` already exists, the new backup gets a timestamp in its name instead.
+- It changes nothing, and shows an error, if the `ForeverCombatText` folder or `Core.lua` is missing, if a line to change cannot be found or is found more than once, if `Core.lua` is not valid UTF-8, or if the file cannot be written.
+- If `Core.lua` is already patched, it says so and does nothing. A partly patched file is reported as an error.
+- It warns if the file still uses the bare name `fontPaths` anywhere else.
+- To undo the patch, replace `Core.lua` with `Core.lua.bak`.
+- Updating Forever Combat Text replaces `Core.lua`, so run the patch again after an update.
 
 ## Usage
 
@@ -137,6 +244,9 @@ The client could not load the file. Check that:
 - The file is a valid TrueType font and sits in the `Fonts` folder.
 - You fully restarted the game after adding the file.
 
+**The patch reports an error**
+Nothing was changed. Read the message in the window: the usual causes are that the `ForeverCombatText` folder is not next to `ForeverCombatText_CustomFonts`, that the lines to change were not found because your Forever Combat Text version differs, or that `Core.lua` is read-only. If the game is running, close it and try again.
+
 **A new preset font is missing from my list**
 Presets are added at login after an update. Make sure the updated add-on is installed, then log in again. If you previously removed that preset, it will not return on its own. Use **Reset**, or register it again manually.
 
@@ -154,6 +264,7 @@ Some decorative fonts lack certain glyphs. The font loads but cannot draw those 
 - Registered fonts are saved in the `ForeverCombatTextCustomFontsDB` saved variable, along with a record of which preset fonts you have already been offered. At login, only presets not yet offered are added, which is how new presets appear without overriding your removals.
 - The list is sorted alphabetically (case-insensitive) at login and whenever a font is registered or renamed.
 - Each font is added to Forever Combat Text's `fontOptions` list, and `GetFontPath` is hooked so FCT receives the custom file path whenever one of your fonts is selected.
+- The included patch makes Forever Combat Text available as the global `ForeverCombatText` and makes its font table accessible as `addon.fontPaths`.
 - On this client, `FontString:SetFont()` silently fails for custom add-on fonts, while a Font object created with `CreateFont()` accepts the same file. The add-on therefore loads every font into a Font object, uses it to verify that the file loads, and applies it to the preview with `SetFontObject()`.
 
 ## Fonts and licensing
