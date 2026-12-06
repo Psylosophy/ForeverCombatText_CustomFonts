@@ -1011,6 +1011,130 @@ local function HookFCTOptions()
     C_Timer.After(2, InjectFCTButton)
 end
 
+-- Help / guide section for the settings panel: what to change in Forever Combat
+-- Text's Core.lua, and how to add custom fonts. It sits in a scroll frame so it
+-- stays usable on small windows and low UI scales.
+local function CreateHelpSection(panel, anchor)
+    local CODE = "|cff7fd4ff"
+    local HEADING = _G.GameFontNormalMed3 and "GameFontNormalMed3" or "GameFontNormalLarge"
+    local SCROLLBAR_SPACE = 30   -- UIPanelScrollFrameTemplate draws its bar outside the frame
+    local SCROLL_STEP = 40
+
+    local scrollFrame = CreateFrame("ScrollFrame", nil, panel, "UIPanelScrollFrameTemplate")
+    scrollFrame:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -24)
+    scrollFrame:SetPoint("BOTTOMRIGHT", panel, "BOTTOMRIGHT", -SCROLLBAR_SPACE, 12)
+
+    local content = CreateFrame("Frame", nil, scrollFrame)
+    content:SetSize(1, 1)
+    scrollFrame:SetScrollChild(content)
+
+    scrollFrame:EnableMouseWheel(true)
+    local scrollBar = scrollFrame.ScrollBar
+    if scrollBar then scrollBar.scrollStep = SCROLL_STEP end
+    scrollFrame:SetScript("OnMouseWheel", function(self, delta)
+        local maxScroll = self:GetVerticalScrollRange() or 0
+        local offset = math.max(0, math.min(maxScroll, self:GetVerticalScroll() - delta * SCROLL_STEP))
+        if scrollBar then
+            scrollBar:SetValue(offset) -- keeps the scrollbar thumb in sync
+        else
+            self:SetVerticalScroll(offset)
+        end
+    end)
+
+    local blocks = {}
+    local function AddBlock(template, text, gapAbove)
+        local fs = content:CreateFontString(nil, "OVERLAY", template)
+        fs:SetJustifyH("LEFT")
+        fs:SetJustifyV("TOP")
+        fs:SetSpacing(2)
+        fs:SetText(text)
+        blocks[#blocks + 1] = { fs = fs, gap = gapAbove or 0 }
+    end
+
+    local function code(text)
+        return CODE .. text .. "|r"
+    end
+
+    -- 1. Core.lua changes ------------------------------------------------------
+    AddBlock(HEADING, "1. Required changes to Forever Combat Text", 0)
+    AddBlock("GameFontHighlight",
+        "Custom Fonts needs three small changes in " .. code("Core.lua") ..
+        " in the Forever Combat Text folder (" .. code("Interface\\AddOns\\ForeverCombatText\\Core.lua") ..
+        ") before it can work.", 8)
+    AddBlock("GameFontHighlight",
+        "|cffffd100Easiest:|r download " .. code("Patch_ForeverCombatText.bat") ..
+        " from this add-on's CurseForge page, put it in the " .. code("ForeverCombatText_CustomFonts") ..
+        " folder and double-click it. It finds the lines, saves a backup as " .. code("Core.lua.bak") ..
+        " and applies all three changes.", 8)
+    AddBlock("GameFontHighlight",
+        "|cffffd100By hand:|r open " .. code("Core.lua") ..
+        " in a text editor (such as Notepad) and make these changes:", 8)
+    AddBlock("GameFontHighlight",
+        "a) Add a new line directly below line 2:\n" ..
+        "      " .. code("_G.ForeverCombatText = addon"), 8)
+    AddBlock("GameFontHighlight",
+        "b) Change this line:\n" ..
+        "      " .. code("local fontPaths = {") .. "\n" ..
+        "to:\n" ..
+        "      " .. code("addon.fontPaths = {"), 8)
+    AddBlock("GameFontHighlight",
+        "c) Change this line:\n" ..
+        "      " .. code("return fontPaths[self.db.fontFace] or STANDARD_TEXT_FONT") .. "\n" ..
+        "to:\n" ..
+        "      " .. code("return addon.fontPaths[self.db.fontFace] or STANDARD_TEXT_FONT"), 8)
+    AddBlock("GameFontHighlight",
+        "Save the file, then restart the game (or type " .. code("/reload") ..
+        "). Updating Forever Combat Text replaces " .. code("Core.lua") ..
+        ", so repeat these changes after each update.", 8)
+
+    -- 2. Adding custom fonts ---------------------------------------------------
+    AddBlock(HEADING, "2. How to add custom fonts", 22)
+    AddBlock("GameFontHighlight",
+        "1) Copy your " .. code(".ttf") .. " font file into the add-on's Fonts folder:\n" ..
+        "      " .. code(DEFAULT_FONT_DIR), 8)
+    AddBlock("GameFontHighlight",
+        "2) |cffffd100Fully restart the game.|r WoW only reads new font files at startup, so " ..
+        code("/reload") .. " and the Reload UI button are not enough.", 8)
+    AddBlock("GameFontHighlight",
+        "3) Open the Font Manager (the button above, or " .. code("/fctfonts") ..
+        ") and fill in:\n" ..
+        "      |cffffd100Display Name|r - the name shown in the list and in Forever Combat Text's font dropdown\n" ..
+        "      |cffffd100Font Filename|r - the file name, for example " .. code("MyFont.ttf") ..
+        ". A plain file name is looked up in the Fonts folder; a full path is also accepted.", 8)
+    AddBlock("GameFontHighlight",
+        "4) Click |cffffd100Register|r. The font appears in the list marked |cff33ff59[OK]|r if the game can load it, " ..
+        "or |cffff4444[FAIL]|r if not. Click a font to preview it, then click |cffffd100Apply|r to use it.", 8)
+    AddBlock("GameFontHighlight",
+        "If a font shows |cffff4444[FAIL]|r, check the file name and extension (watch for a doubled " ..
+        code(".ttf.ttf") .. "), that the file is a valid TrueType font, and that you restarted the game.", 8)
+
+    local function Layout()
+        local width = scrollFrame:GetWidth()
+        if not width or width < 50 then return end
+        content:SetWidth(width)
+        local y = 0
+        for _, block in ipairs(blocks) do
+            y = y + block.gap
+            block.fs:ClearAllPoints()
+            block.fs:SetPoint("TOPLEFT", content, "TOPLEFT", 0, -y)
+            block.fs:SetWidth(width)
+            y = y + block.fs:GetStringHeight()
+        end
+        content:SetHeight(y + 4)
+        scrollFrame:UpdateScrollChildRect()
+    end
+
+    scrollFrame:SetScript("OnSizeChanged", Layout)
+    -- The panel only gets its final size when the settings window shows it, and
+    -- text heights are only reliable once the width has been applied, so lay out
+    -- on show and once more a frame later.
+    panel:HookScript("OnShow", function()
+        Layout()
+        C_Timer.After(0, Layout)
+    end)
+    C_Timer.After(0, Layout)
+end
+
 local function CreateSettingsCategory()
     local panel = CreateFrame("Frame")
 
@@ -1040,6 +1164,8 @@ local function CreateSettingsCategory()
     openButton:SetScript("OnClick", function()
         OpenFontManager()
     end)
+
+    CreateHelpSection(panel, openButton)
 
     local category = Settings.RegisterCanvasLayoutCategory(
         panel,

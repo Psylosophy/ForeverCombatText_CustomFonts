@@ -2,6 +2,8 @@
 
 ![Forever Combat Text - Custom Fonts](logo.png)
 
+> **Important:** For now, the `Core.lua` file of the **Forever Combat Text** add-on must be modified for this add-on to work. Either run the patch (`Patch_ForeverCombatText.bat`, a separate download) or make the three changes by hand. See [Patching Forever Combat Text](#patching-forever-combat-text).
+
 A companion add-on that extends [Forever Combat Text](#requirements) addon by **Morpster** for **World of Warcraft: Classic Forever** by adding a custom font manager. It adds fifty-seven (57) new fonts to select for damage and allows you to add your own fonts. Drop `.ttf` files into a folder, register them in an in-game window (font manager), preview them live, and apply them to your combat text.
 
 Instead of being limited to the default Forever Combat Text font selection, this addon allows you to use additional fonts for combat text readability and style and add your own custom fonts.
@@ -72,6 +74,7 @@ Instead of being limited to the default Forever Combat Text font selection, this
   - Unifraktur Maguntia
   - Visitor
   - Zero Cool
+- **In-game help.** The add-on's settings page has a help section explaining the required `Core.lua` changes and how to add custom fonts.
 - **Debug console.** An optional log window and chat output for troubleshooting.
 - **One-click UI reload button**
 
@@ -94,7 +97,7 @@ Instead of being limited to the default Forever Combat Text font selection, this
    ForeverCombatText_CustomFonts\
    ├── ForeverCombatText_CustomFonts.toc
    ├── ForeverCombatText_CustomFonts.lua
-   ├── Patch_ForeverCombatText.bat
+   ├── Patch_ForeverCombatText.bat      (separate download, not included)
    └── Fonts\
        ├── AlfaSlabOne-Regular.ttf
        ├── Almendra-Bold.ttf
@@ -157,7 +160,7 @@ Instead of being limited to the default Forever Combat Text font selection, this
 
    Two of the bundled fonts, Fighting Spirit and Fighting Spirit Bold, are OpenType (`.otf`) files. All others are `.ttf`.
 
-3. Run the included patch for Forever Combat Text: double-click `Patch_ForeverCombatText.bat` in the `ForeverCombatText_CustomFonts` folder. See [Patching Forever Combat Text](#patching-forever-combat-text).
+3. Download and run the patch (`Patch_ForeverCombatText.bat`) for Forever Combat Text or manually edit the `Core.lua` file of Forever Combat text. See [Patching Forever Combat Text](#patching-forever-combat-text).
 
 4. Start the game.
 
@@ -165,7 +168,12 @@ Instead of being limited to the default Forever Combat Text font selection, this
 
 ## Patching Forever Combat Text
 
-`Patch_ForeverCombatText.bat` is a Windows batch file that edits `Core.lua` in the `ForeverCombatText` add-on folder. Run it from the `ForeverCombatText_CustomFonts` folder, for example by double-clicking it, before you start the game. Both add-on folders must sit side by side in `Interface\AddOns\`.
+You can perform the 3 changes described below manually or by downloading and running a `.bat` file that performs those manually.
+These changes must be done in order to allow the addition of the custom fonts.
+For the download link of the `.bat` file check the Addon's description in Curseforge.
+
+`Patch_ForeverCombatText.bat` is a **separate download** and is not included in this add-on's folder. It is a Windows batch file that edits `Core.lua` in the `ForeverCombatText` add-on folder. 
+Save it in the `ForeverCombatText_CustomFonts` folder and run it from there, for example by double-clicking it, before you start the game. Both add-on folders must sit side by side in `Interface\AddOns\`.
 
 It makes three changes:
 
@@ -193,7 +201,7 @@ Any of these opens the window:
 
 - Type `/fctfonts` (it toggles the window)
 - Click the **Custom Fonts** button in the Forever Combat Text options panel
-- Open **Game Menu → Options → AddOns → Forever Combat Text - Custom Fonts** and click **Open Font Manager**
+- Open **Game Menu → Options → AddOns → Forever Combat Text - Custom Fonts** and click **Open Font Manager**. The same page has a help section below the button with the required `Core.lua` changes and the steps for adding fonts.
 
 ### Previewing and applying a font
 

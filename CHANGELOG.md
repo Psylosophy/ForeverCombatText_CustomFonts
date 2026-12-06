@@ -1,4 +1,9 @@
 # Changelog
+## 0.2.3
+
+### Added
+- Added a help section to the add-on's settings page, below the **Open Font Manager** button. It explains the changes required in Forever Combat Text's `Core.lua` (the patch, or the three manual edits) and how to add custom fonts.
+
 ## 0.2.2
 
 ### Added
