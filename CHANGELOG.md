@@ -1,4 +1,11 @@
 # Changelog
+## 0.2.4
+
+### Added
+  - CurseForge release workflow configuration
+### Fixed
+  - The text of the "Remove" button for each font now fits better to the button.
+
 ## 0.2.3
 
 ### Added
