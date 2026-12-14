@@ -1,0 +1,5 @@
+package-as: ForeverCombatText_CustomFonts
+
+ignore:
+  - .github
+  - .gitignore
