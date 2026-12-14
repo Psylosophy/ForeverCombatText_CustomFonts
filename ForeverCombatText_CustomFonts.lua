@@ -394,6 +394,8 @@ local function CreateManagerUI()
     local FRAME_HEIGHT = 620
     local PADDING = 18
     local CONTENT_WIDTH = FRAME_WIDTH - PADDING * 2      -- 524
+    -- UIPanelScrollFrameTemplate draws its scrollbar OUTSIDE the scroll frame's
+    -- right edge, so the scroll frame must stop short to keep the bar in the window.
     local SCROLLBAR_SPACE = 26
     local LIST_WIDTH = CONTENT_WIDTH - SCROLLBAR_SPACE   -- 498
     local ROW_HEIGHT = 26
@@ -504,8 +506,8 @@ local function CreateManagerUI()
     previewSample:SetText("|cffffd11914,820|r   |cffff661942,950!|r   |cff33ff59+8,410|r")
 
     local selectedEntry = nil
-    local RefreshList
-    local ScrollToEntry
+    local RefreshList -- forward declaration
+    local ScrollToEntry -- forward declaration
 
     local listLabel = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     listLabel:SetPoint("TOPLEFT", previewBg, "BOTTOMLEFT", 2, -8)
@@ -559,6 +561,7 @@ local function CreateManagerUI()
 
     -- The scroll frame stops SCROLLBAR_SPACE short of the right padding so its
     -- scrollbar sits inside the window, and its bottom stays above the tip text
+    -- (the old -4 offset made the list overlap it).
     local scrollFrame = CreateFrame("ScrollFrame", "FCTCustomFontsScroll", f, "UIPanelScrollFrameTemplate")
     scrollFrame:SetPoint("TOPLEFT", listLabel, "BOTTOMLEFT", -2, -6)
     scrollFrame:SetPoint("BOTTOMRIGHT", infoText, "TOPRIGHT", -SCROLLBAR_SPACE, 6)
@@ -1014,7 +1017,8 @@ end
 local function CreateHelpSection(panel, anchor)
     local CODE = "|cff7fd4ff"
     local HEADING = _G.GameFontNormalMed3 and "GameFontNormalMed3" or "GameFontNormalLarge"
-    local SCROLLBAR_SPACE = 30
+    local SCROLLBAR_SPACE = 30   -- UIPanelScrollFrameTemplate draws its bar outside the frame
+    local SCROLL_STEP = 40
 
     local scrollFrame = CreateFrame("ScrollFrame", nil, panel, "UIPanelScrollFrameTemplate")
     scrollFrame:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -24)
